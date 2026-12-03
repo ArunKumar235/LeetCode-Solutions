@@ -1,32 +1,33 @@
 class Solution {
     public int splitArray(int[] nums, int k) {
-        int total = 0;
-        int max = 0;
-        for(int num: nums){
-            max = Math.max(max, num);
-            total += num;
+        int l = 0;
+        int r = 0;
+        for(int num: nums){ 
+            l = Math.max(l, num);
+            r += num;
         }
 
-        int l = max;
-        int r = total;
-        while(l < r){
+        int ans = -1;
+        while(l <= r){
             int mid = l + (r-l)/2;
-            if(check(nums, k, mid)){
-                r = mid;
+            if(check(mid, nums, k)){
+                ans = mid;
+                r = mid - 1; 
             }else{
                 l = mid + 1;
             }
         }
-        return r;
+        return ans;
     }
 
-    private boolean check(int[] nums, int k, int maxSubSum){
-        int count = 1;
+    // check if array could be split into k subarrays, with maxSum as maximum subarray sum
+    private boolean check(int maxSum, int[] nums, int k){
         int subSum = 0;
+        int count = 1;
         for(int num: nums){
-            if(num + subSum > maxSubSum){
-                subSum = num;
+            if(subSum + num > maxSum){
                 count++;
+                subSum = num;
             }else{
                 subSum += num;
             }
