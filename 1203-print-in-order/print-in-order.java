@@ -1,40 +1,38 @@
 class Foo {
 
-    private boolean first = false;
-    private boolean second = false;
-    private boolean third = false;
+    int state = 0;
 
     public Foo() {
         
     }
 
     public synchronized void first(Runnable printFirst) throws InterruptedException {
-        while(first){
+        while(state != 0){
             wait();
         }
         // printFirst.run() outputs "first". Do not change or remove this line.
         printFirst.run();
-        first = true;
+        state = 1;
         notifyAll();
     }
 
     public synchronized void second(Runnable printSecond) throws InterruptedException {
-        while(!first || second){
+        while(state != 1){
             wait();
         }
         // printSecond.run() outputs "second". Do not change or remove this line.
         printSecond.run();
-        second = true;
+        state = 2;
         notifyAll();
     }
 
     public synchronized void third(Runnable printThird) throws InterruptedException {
-        while(!(first && second) || third){
+        while(state != 2){
             wait();
         }
         // printThird.run() outputs "third". Do not change or remove this line.
         printThird.run();
-        third = true;
+        state = 3;
         notifyAll();
     }
 }
