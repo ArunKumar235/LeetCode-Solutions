@@ -1,32 +1,27 @@
 class FooBar {
     private int n;
-    boolean fooTurn = true;
+    Semaphore foo = new Semaphore(1);
+    Semaphore bar = new Semaphore(0);
 
     public FooBar(int n) {
         this.n = n;
     }
 
-    public synchronized void foo(Runnable printFoo) throws InterruptedException {
+    public void foo(Runnable printFoo) throws InterruptedException {
         for (int i = 0; i < n; i++) {
-            while(!fooTurn){
-                wait();
-            }
-            // printFoo.run() outputs "foo". Do not change or remove this line.
-            printFoo.run();
-            fooTurn = false;
-            notifyAll();
+            foo.acquire();
+        	// printFoo.run() outputs "foo". Do not change or remove this line.
+        	printFoo.run();
+            bar.release();
         }
     }
 
-    public synchronized void bar(Runnable printBar) throws InterruptedException {
+    public void bar(Runnable printBar) throws InterruptedException {
         for (int i = 0; i < n; i++) {
-            while(fooTurn){
-                wait();
-            }
+            bar.acquire();
             // printBar.run() outputs "bar". Do not change or remove this line.
-            printBar.run();
-            fooTurn = true;
-            notifyAll();
+        	printBar.run();
+            foo.release();
         }
     }
 }
