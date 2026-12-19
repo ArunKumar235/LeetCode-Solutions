@@ -1,38 +1,44 @@
 class Solution {
     public List<List<String>> accountsMerge(List<List<String>> accounts) {
-        Map<String, Integer> emailToGroup = new HashMap<>(); // email - groupIdx
+        // email, groupIdx
+        Map<String, Integer> emailToGroup = new HashMap<>();
 
-        // groupIdx as nodes for union
         UnionFind uf = new UnionFind(accounts.size());
 
         for(int groupIdx = 0; groupIdx < accounts.size(); groupIdx++){
-            for(int i = 1; i<accounts.get(groupIdx).size(); i++){
+            for(int i = 1; i < accounts.get(groupIdx).size(); i++){
                 String email = accounts.get(groupIdx).get(i);
-                
+
                 if(emailToGroup.containsKey(email)){
-                    uf.union(emailToGroup.get(email), groupIdx); // union (existing group idx - new group idx)
+                    int u = emailToGroup.get(email);
+                    uf.union(u, groupIdx);
                 }else{
                     emailToGroup.put(email, groupIdx);
                 }
             }
         }
-        Map<Integer, List<String>> emailGroup = new HashMap<>(); // groupIdx - list of emails
 
-        for(Map.Entry<String, Integer> entry: emailToGroup.entrySet()){
-            String email = entry.getKey();
-            int groupIdx = entry.getValue();
-            int orginalIdx = uf.find(groupIdx);
+        // groupIdx, [emails]
+        Map<Integer, List<String>> emailGroup = new HashMap<>();
 
-            emailGroup.putIfAbsent(orginalIdx, new ArrayList<>());
-            emailGroup.get(orginalIdx).add(email);
+        for(Map.Entry<String, Integer> e: emailToGroup.entrySet()){
+            String email = e.getKey();
+            int groupIdx = e.getValue();
+            
+            int idx = uf.find(groupIdx);
+
+            emailGroup.putIfAbsent(idx, new ArrayList<>());
+            emailGroup.get(idx).add(email);
         }
 
         List<List<String>> res = new ArrayList<>();
-        for(Map.Entry<Integer, List<String>> entry: emailGroup.entrySet()){
+        for(Map.Entry<Integer, List<String>> e: emailGroup.entrySet()){
             List<String> group = new ArrayList<>();
-            group.add(accounts.get(entry.getKey()).get(0));
-            Collections.sort(entry.getValue());
-            group.addAll(entry.getValue());
+            int idx = e.getKey();
+            String name = accounts.get(idx).get(0);
+            group.add(name);
+            Collections.sort(e.getValue());
+            group.addAll(e.getValue());
 
             res.add(group);
         }
@@ -43,7 +49,6 @@ class Solution {
 class UnionFind{
     int n;
     int[] parent;
-
     UnionFind(int n){
         this.n = n;
         parent = new int[n];
@@ -67,6 +72,9 @@ class UnionFind{
 
     public int find(int u){
         if(parent[u] < 0) return u;
-        return parent[u] = find(parent[u]);
+
+        parent[u] = find(parent[u]);
+
+        return parent[u];
     }
 }
