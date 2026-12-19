@@ -1,39 +1,25 @@
 class Solution {
     public long countPairs(int[] nums, int d) {
-        // digitSum, [indexes]
-        Map<Integer, List<Integer>> map = new HashMap<>();
+        // 10^9 -> 9 * 9 (max digit sum)
+        int[] freq = new int[82];
 
         long ans = 0;
         for(int j = 0; j < nums.length; j++){
-            int sum = digitSum(nums[j]);
-            map.putIfAbsent(sum, new ArrayList<>());
-
-            // j - i >= d 
+            // j - i >= d
             // j - d >= i
-            List<Integer> validIdxs = map.get(sum);
-            ans += upperBound(j - d, validIdxs);
-            // for(int i: map.get(sum)) if(j - d >= i) ans++;
+            if(j - d >= 0){
+                int eligibleDSum = digitSum(nums[j - d]);
+                freq[eligibleDSum]++;
+            }
 
-            map.get(sum).add(j);
+            int dSum = digitSum(nums[j]);
+
+            ans += freq[dSum];
         }
         return ans;
     }
 
-    private int upperBound(int min, List<Integer> nums){
-        int l = 0;
-        int r = nums.size();
-        while(l < r){
-            int mid = l + (r-l)/2;
-            if(nums.get(mid) <= min){
-                l = mid + 1;
-            }else{
-                r = mid;
-            }
-        }
-        return l;
-    }
-
-    public int digitSum(int num){
+    private int digitSum(int num){
         int sum = 0;
         while(num > 0){
             sum += (num % 10);
